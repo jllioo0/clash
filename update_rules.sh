@@ -18,6 +18,13 @@ sed -i "/\[Rule\]/a $MY_RULES" temp.conf
 # 5. 覆盖写入到你的 shadow.conf
 mv temp.conf shadow.conf
 
+# 5b. 追加 [Host] 段：dameng.com 及其子域用公司 DNS 解析（仅 aTrust 隧道内可达）
+if grep -q '^\[Host\]' shadow.conf; then
+  sed -i '/^\[Host\]/a dameng.com = server:10.30.11.251\n*.dameng.com = server:10.30.11.251' shadow.conf
+else
+  printf '\n[Host]\ndameng.com = server:10.30.11.251\n*.dameng.com = server:10.30.11.251\n' >> shadow.conf
+fi
+
 echo "规则同步并修改完成！"
 
 # 6. 在推送到 GitHub 后，通知 jsDelivr 刷新该文件的缓存
